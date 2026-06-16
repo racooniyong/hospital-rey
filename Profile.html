@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Profil — SIMRS IHC</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"/>
+  <link rel="stylesheet" href="/assets/style.css"/>
+</head>
+<body>
+<div id="sidebar-root"></div>
+<div id="topbar-root"></div>
+<main class="main-content">
+
+  <div class="page-header anim-fade">
+    <div class="breadcrumb-custom"><a href="dashboard.html"><i class="bi bi-house"></i> Dashboard</a><i class="bi bi-chevron-right" style="font-size:10px;"></i><span>Profil</span></div>
+    <h1>Profil Pengguna</h1>
+    <p>Kelola informasi akun dan data diri Anda</p>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 2fr;gap:20px;" class="anim-fade anim-delay-1">
+
+    <!-- Left: Profile Card -->
+    <div>
+      <div class="profile-header-card" style="flex-direction:column;text-align:center;padding:32px 24px;">
+        <div class="profile-avatar" style="width:90px;height:90px;font-size:32px;margin-bottom:14px;">AD</div>
+        <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:19px;font-weight:800;">Admin IHC</div>
+        <div style="font-size:13px;opacity:.8;margin-top:4px;">Administrasi Keuangan</div>
+        <div style="margin-top:10px;">
+          <span style="background:rgba(107,189,69,0.25);color:#fff;padding:4px 14px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid rgba(107,189,69,0.4);">
+            <i class="bi bi-shield-check-fill"></i> Aktif
+          </span>
+        </div>
+      </div>
+
+      <div class="chart-card" style="margin-top:16px;">
+        <div class="card-title-custom" style="margin-bottom:14px;"><i class="bi bi-info-circle" style="color:var(--ihc-blue);margin-right:6px;"></i>Informasi Akun</div>
+        <div style="display:flex;flex-direction:column;gap:10px;"> 
+          <div style="display:flex;align-items:center;gap:12px;padding:10px;background:var(--body-bg);border-radius:9px;border:1px solid var(--border);">
+            <div style="width:34px;height:34px;background:var(--ihc-blue-light);border-radius:8px;display:grid;place-items:center;color:var(--ihc-blue);font-size:15px;flex-shrink:0;">
+              <i class="bi ${icon}"></i>
+            </div>
+            <div>
+              <div style="font-size:10.5px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em;">About Me</div>
+              <div style="font-size:13px;font-weight:600;color:var(--text-main);">just plain human  </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Edit Form -->
+    <div>
+      <div class="chart-card" style="margin-bottom:18px;">
+        <div class="card-title-custom" style="margin-bottom:18px;"><i class="bi bi-pencil-square" style="color:var(--ihc-blue);margin-right:6px;"></i>Edit Data Profil</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+          <div><label class="form-label-custom">Nama Depan</label><input class="form-input-custom" value="Admin" id="pNamaDepan"/></div>
+          <div><label class="form-label-custom">Nama Belakang</label><input class="form-input-custom" value="IHC" id="pNamaBelakang"/></div>
+          <div><label class="form-label-custom">Email</label><input type="email" class="form-input-custom" value="admin@ihc.co.id" id="pEmail"/></div>
+          <div><label class="form-label-custom">No. Telepon</label><input class="form-input-custom" value="08123456789" id="pTelp"/></div>
+          <div><label class="form-label-custom">Jabatan</label><input class="form-input-custom" value="Staf Administrasi Keuangan" id="pJabatan"/></div>
+          <div><label class="form-label-custom">Unit Kerja</label>
+            <select class="form-input-custom" id="pUnit">
+              <option selected>Keuangan & Akuntansi</option>
+              <option>Administrasi Umum</option>
+              <option>IT & Sistem Informasi</option>
+              <option>Rawat Jalan</option>
+            </select>
+          </div>
+          <div style="grid-column:1/-1;"><label class="form-label-custom">Alamat</label>
+            <textarea class="form-input-custom" style="height:72px;resize:none;" id="pAlamat">Jl. Sudirman No. 45, Cilegon, Banten</textarea>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px;">
+          <button onclick="resetForm()" style="padding:9px 22px;border-radius:9px;border:1.5px solid var(--border);background:var(--body-bg);font-size:13px;font-weight:600;cursor:pointer;color:var(--text-muted);">Reset</button>
+          <button onclick="saveProfile()" class="btn-primary-custom" style="padding:9px 22px;"><i class="bi bi-check-lg"></i> Simpan Perubahan</button>
+        </div>
+      </div>
+
+      <!-- Ganti Password -->
+      <div class="chart-card">
+        <div class="card-title-custom" style="margin-bottom:18px;"><i class="bi bi-lock-fill" style="color:var(--ihc-blue);margin-right:6px;"></i>Ganti Password</div>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div><label class="form-label-custom">Password Saat Ini</label><input type="password" class="form-input-custom" id="pPwLama" placeholder="Masukkan password lama"/></div>
+          <div><label class="form-label-custom">Password Baru</label><input type="password" class="form-input-custom" id="pPwBaru" placeholder="Minimal 8 karakter"/></div>
+          <div><label class="form-label-custom">Konfirmasi Password Baru</label><input type="password" class="form-input-custom" id="pPwKonfirm" placeholder="Ulangi password baru"/></div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:18px;">
+          <button onclick="gantiPassword()" class="btn-green-custom" style="padding:9px 22px;"><i class="bi bi-shield-check"></i> Ganti Password</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="/assets/components.js"></script>
+<script>
+document.getElementById('sidebar-root').innerHTML = renderSidebar('profile.html');
+document.getElementById('topbar-root').innerHTML  = renderTopbar('Profil Pengguna');
+
+function saveProfile(){ alert('Profil berhasil disimpan!'); }
+function resetForm(){
+  document.getElementById('pNamaDepan').value='Admin';
+  document.getElementById('pNamaBelakang').value='IHC';
+  document.getElementById('pEmail').value='admin@ihc.co.id';
+  document.getElementById('pTelp').value='08123456789';
+}
+function gantiPassword(){
+  const lama=document.getElementById('pPwLama').value;
+  const baru=document.getElementById('pPwBaru').value;
+  const konfirm=document.getElementById('pPwKonfirm').value;
+  if(!lama){alert('Masukkan password lama.');return;}
+  if(baru.length<8){alert('Password baru minimal 8 karakter.');return;}
+  if(baru!==konfirm){alert('Konfirmasi password tidak cocok.');return;}
+  alert('Password berhasil diubah!');
+  ['pPwLama','pPwBaru','pPwKonfirm'].forEach(id=>document.getElementById(id).value='');
+}
+</script>
+</body>
+</html>

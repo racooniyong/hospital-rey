@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pengaturan — SIMRS IHC</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"/>
+  <link rel="stylesheet" href="assets/style.css"/>
+</head>
+<body>
+<div id="sidebar-root"></div>
+<div id="topbar-root"></div>
+<main class="main-content">
+
+  <div class="page-header anim-fade">
+    <div class="breadcrumb-custom"><a href="dashboard.html"><i class="bi bi-house"></i> Dashboard</a><i class="bi bi-chevron-right" style="font-size:10px;"></i><span>Pengaturan</span></div>
+    <h1>Pengaturan Sistem</h1>
+    <p>Konfigurasi sistem dan preferensi aplikasi SIMRS IHC</p>
+  </div>
+
+  <div style="display:grid;grid-template-columns:220px 1fr;gap:20px;" class="anim-fade anim-delay-1">
+
+    <!-- Left nav -->
+    <div class="chart-card" style="padding:10px;height:fit-content;">
+      <div style="font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);padding:8px 10px 4px;">Kategori</div>
+      <div id="settingsNav">
+        <a href="#" onclick="showTab('umum',this)" class="settings-nav-link active" data-tab="umum">
+          <i class="bi bi-sliders"></i> Umum
+        </a>
+        <a href="#" onclick="showTab('rumahsakit',this)" class="settings-nav-link" data-tab="rumahsakit">
+          <i class="bi bi-hospital-fill"></i> Rumah Sakit
+        </a>
+        <a href="#" onclick="showTab('notifikasi',this)" class="settings-nav-link" data-tab="notifikasi">
+          <i class="bi bi-bell-fill"></i> Notifikasi
+        </a>
+        <a href="#" onclick="showTab('keamanan',this)" class="settings-nav-link" data-tab="keamanan">
+          <i class="bi bi-shield-lock-fill"></i> Keamanan
+        </a>
+        <a href="#" onclick="showTab('backup',this)" class="settings-nav-link" data-tab="backup">
+          <i class="bi bi-cloud-arrow-up-fill"></i> Backup & Data
+        </a>
+      </div>
+    </div>
+
+    <!-- Right content -->
+    <div>
+
+      <!-- Tab: Umum -->
+      <div id="tab-umum">
+        <div class="chart-card" style="margin-bottom:16px;">
+          <div class="card-title-custom" style="margin-bottom:18px;"><i class="bi bi-sliders" style="color:var(--ihc-blue);margin-right:7px;"></i>Pengaturan Umum</div>
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:14px;background:var(--body-bg);border-radius:9px;border:1px solid var(--border);">
+              <div>
+                <div style="font-weight:600;font-size:13.5px;color:var(--text-main);">Bahasa Sistem</div>
+                <div style="font-size:12px;color:var(--text-muted);">Bahasa tampilan antarmuka</div>
+              </div>
+              <select class="form-input-custom" style="width:160px;padding:7px 10px;">
+                <option selected>Bahasa Indonesia</option>
+                <option>English</option>
+              </select>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:14px;background:var(--body-bg);border-radius:9px;border:1px solid var(--border);">
+              <div>
+                <div style="font-weight:600;font-size:13.5px;color:var(--text-main);">Format Tanggal</div>
+                <div style="font-size:12px;color:var(--text-muted);">Format tampilan tanggal</div>
+              </div>
+              <select class="form-input-custom" style="width:160px;padding:7px 10px;">
+                <option selected>DD MMM YYYY</option>
+                <option>YYYY-MM-DD</option>
+                <option>DD/MM/YYYY</option>
+              </select>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:14px;background:var(--body-bg);border-radius:9px;border:1px solid var(--border);">
+              <div>
+                <div style="font-weight:600;font-size:13.5px;color:var(--text-main);">Format Mata Uang</div>
+                <div style="font-size:12px;color:var(--text-muted);">Tampilan nominal keuangan</div>
+              </div>
+              <select class="form-input-custom" style="width:160px;padding:7px 10px;">
+                <option selected>Rp (Rupiah)</option>
+                <option>USD ($)</option>
+              </select>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:14px;background:var(--body-bg);border-radius:9px;border:1px solid var(--border);">
+              <div>
+                <div style="font-weight:600;font-size:13.5px;color:var(--text-main);">Data per Halaman</div>
+                <div style="font-size:12px;color:var(--text-muted);">Jumlah baris pada tabel</div>
+              </div>
+              <select class="form-input-custom" style="width:160px;padding:7px 10px;">
+                <option>10</option><option selected>25</option><option>50</option><option>100</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;margin-top:18px;">
+            <button onclick="saveSetting('Pengaturan Umum')" class="btn-primary-custom" style="padding:9px 22px;"><i class="bi bi-check-lg"></i> Simpan</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: Rumah Sakit -->
+      <div id="tab-rumahsakit" style="display:none;">
+        <div class="chart-card" style="margin-bottom:16px;">
+          <div class="card-title-custom" style="margin-bottom:18px;"><i class="bi bi-hospital-fill" style="color:var(--ihc-blue);margin-right:7px;"></i>Informasi Rumah Sakit</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+            <div style="grid-column:1/-1;"><label class="form-label-custom">Nama Rumah Sakit</label><input class="form-input-custom" value="RS IHC Cilegon"/></div>
+            <div><label class="form-label-custom">Kode RS</label><input class="form-input-custom" value="IHC-CLG-001"/></div>
+            <div><label class="form-label-custom">No. Telepon</label><input class="form-input-custom" value="(0254) 123-4567"/></div>
+            <div style="grid-column:1/-1;"><label class="form-label-custom">Alamat</label><textarea class="form-input-custom" style="height:70px;resize:none;">Jl. Jenderal Sudirman No. 45, Cilegon, Banten 42414</textarea></div>
+            <div><label class="form-label-custom">Email</label><input type="email" class="form-input-custom" value="info@ihc-cilegon.co.id"/></div>
+            <div><label class="form-label-custom">Website</label><input class="form-input-custom" value="www.ihc-cilegon.co.id"/></div>
+          </div>
+          <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border);">
+        <div class="form-label-custom" style="margin-bottom:10px;">Tarif Per Poli</div>
+        <div id="tarif-poli-container"
+            style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        </div>
+        </div>
+          <div style="display:flex;justify-content:flex-end;margin-top:18px;">
+            <button onclick="saveSetting('Informasi Rumah Sakit')" class="btn-primary-custom" style="padding:9px 22px;"><i class="bi bi-check-lg"></i> Simpan</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: Notifikasi -->
+        <div id="tab-notifikasi" style="display:none;">
+        <div class="chart-card">
+            <div class="card-title-custom" style="margin-bottom:18px;">
+            <i class="bi bi-bell-fill" style="color:var(--ihc-blue);margin-right:7px;"></i>
+            Pengaturan Notifikasi
+            </div>
+
+            <div id="notification-container"></div>
+
+            <div style="display:flex;justify-content:flex-end;margin-top:18px;">
+            <button onclick="saveSetting('Notifikasi')" class="btn-primary-custom" style="padding:9px 22px;">
+                <i class="bi bi-check-lg"></i> Simpan
+            </button>
+            </div>
+        </div>
+        </div>
+
+      <!-- Tab: Keamanan -->
+      <div id="tab-keamanan" style="display:none;">
+        <div class="chart-card">
+          <div class="card-title-custom" style="margin-bottom:18px;"><i class="bi bi-shield-lock-fill" style="color:var(--ihc-blue);margin-right:7px;"></i>Pengaturan Keamanan</div>
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:14px;background:var(--body-bg);border-radius:9px;border:1px solid var(--border);">
+              <div>
+                <div style="font-weight:600;font-size:13.5px;">Timeout Sesi</div>
+                <div style="font-size:12px;color:var(--text-muted);">Waktu otomatis logout jika tidak aktif</div>
+              </div>
+              <select class="form-input-custom" style="width:140px;padding:7px 10px;">
+                <option>15 menit</option><option selected>30 menit</option><option>60 menit</option><option>Tidak pernah</option>
+              </select>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:14px;background:var(--body-bg);border-radius:9px;border:1px solid var(--border);">
+              <div>
+                <div style="font-weight:600;font-size:13.5px;">Two-Factor Authentication</div>
+                <div style="font-size:12px;color:var(--text-muted);">Tambah lapisan keamanan login</div>
+              </div>
+              <span style="background:#FFEBEE;color:#C62828;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:700;">Nonaktif</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:14px;background:var(--body-bg);border-radius:9px;border:1px solid var(--border);">
+              <div>
+                <div style="font-weight:600;font-size:13.5px;">Log Aktivitas</div>
+                <div style="font-size:12px;color:var(--text-muted);">Catat semua aktivitas pengguna</div>
+              </div>
+              <span style="background:#E8F5E9;color:#2E7D32;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:700;"><i class="bi bi-check-circle-fill"></i> Aktif</span>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;margin-top:18px;">
+            <button onclick="saveSetting('Keamanan')" class="btn-primary-custom" style="padding:9px 22px;"><i class="bi bi-check-lg"></i> Simpan</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: Backup -->
+      <div id="tab-backup" style="display:none;">
+        <div class="chart-card">
+          <div class="card-title-custom" style="margin-bottom:18px;"><i class="bi bi-cloud-arrow-up-fill" style="color:var(--ihc-blue);margin-right:7px;"></i>Backup & Manajemen Data</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px;">
+            <div style="background:var(--body-bg);border-radius:11px;padding:18px;border:1px solid var(--border);text-align:center;">
+              <div style="font-size:28px;color:var(--ihc-blue);margin-bottom:8px;"><i class="bi bi-cloud-check-fill"></i></div>
+              <div style="font-weight:700;font-size:13.5px;margin-bottom:4px;">Backup Terakhir</div>
+              <div style="color:var(--text-muted);font-size:12px;">13 Jun 2025, 23:00 WIB</div>
+              <button class="btn-primary-custom" style="margin-top:12px;width:100%;justify-content:center;" onclick="alert('Backup manual dimulai...')">
+                <i class="bi bi-cloud-arrow-up"></i> Backup Sekarang
+              </button>
+            </div>
+            <div style="background:var(--body-bg);border-radius:11px;padding:18px;border:1px solid var(--border);text-align:center;">
+              <div style="font-size:28px;color:var(--ihc-green-dark);margin-bottom:8px;"><i class="bi bi-database-fill-check"></i></div>
+              <div style="font-weight:700;font-size:13.5px;margin-bottom:4px;">Data Pasien</div>
+              <div style="color:var(--text-muted);font-size:12px;" id="bkp-count">Memuat...</div>
+              <button class="btn-green-custom" style="margin-top:12px;width:100%;justify-content:center;" onclick="resetData()">
+                <i class="bi bi-arrow-counterclockwise"></i> Reset ke Default
+              </button>
+            </div>
+          </div>
+          <div style="background:#FFF8E1;border:1px solid #FFCC80;border-radius:9px;padding:12px 16px;font-size:12.5px;color:#E65100;">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <strong>Perhatian:</strong> Fitur Reset akan menghapus semua data yang dimasukkan manual dan mengembalikan ke data awal sistem.
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<style>
+.settings-nav-link {
+  display:flex;align-items:center;gap:9px;
+  padding:10px 12px;border-radius:9px;
+  color:var(--text-muted);text-decoration:none;
+  font-size:13px;font-weight:500;transition:all .2s;
+  margin:2px 0;
+}
+.settings-nav-link:hover { background:var(--ihc-blue-light);color:var(--ihc-blue); }
+.settings-nav-link.active { background:var(--ihc-blue);color:#fff; }
+</style>
+
+<script src="assets/components.js"></script>
+<script src="assets/data.js"></script>
+<script>
+document.getElementById('sidebar-root').innerHTML = renderSidebar('settings.html');
+document.getElementById('topbar-root').innerHTML  = renderTopbar('Pengaturan Sistem');
+
+const notifContainer = document.getElementById('notification-container');
+
+if (notifContainer) {
+    notifContainer.innerHTML = renderNotificationSettings();
+}
+
+const TARIF_POLI_DISPLAY = {
+  'Poli Umum':150000,
+  'Poli Penyakit Dalam':250000,
+  'Poli Anak':200000,
+  'Poli Kandungan':300000,
+  'Poli Mata':275000,
+  'Poli Bedah':500000
+};
+
+const tarifContainer = document.getElementById('tarif-poli-container');
+
+if (tarifContainer) {
+  tarifContainer.innerHTML = Object.entries(TARIF_POLI_DISPLAY)
+    .map(([p, t]) => `
+      <div style="display:flex;align-items:center;justify-content:space-between;background:var(--body-bg);border-radius:8px;padding:10px 14px;border:1px solid var(--border);">
+        <span style="font-size:13px;font-weight:600;">${p}</span>
+        <span style="font-size:13px;color:var(--ihc-blue);font-weight:700;">
+          Rp ${t.toLocaleString('id-ID')}
+        </span>
+      </div>
+    `)
+    .join('');
+}
+
+const patients=loadPatients();
+const el=document.getElementById('bkp-count');
+if(el) el.textContent=patients.length+' data terdaftar';
+
+function showTab(tab, el){
+  if (window.event) {
+    window.event.preventDefault();
+  }
+  event.preventDefault();
+  document.querySelectorAll('[id^="tab-"]').forEach(t=>t.style.display='none');
+  document.getElementById('tab-'+tab).style.display='block';
+  document.querySelectorAll('.settings-nav-link').forEach(a=>a.classList.remove('active'));
+  el.classList.add('active');
+}
+function saveSetting(name){ alert('✓ '+name+' berhasil disimpan!'); }
+function toggleSwitch(cb){
+  const track=cb.nextElementSibling;
+  const knob=track.children[0];
+  if(cb.checked){ track.style.background='var(--ihc-green)'; knob.style.left='23px'; }
+  else { track.style.background='#CBD5E1'; knob.style.left='3px'; }
+}
+function resetData(){
+  if(confirm('Reset semua data ke default?\nSemua perubahan manual akan hilang.')){
+    localStorage.removeItem('simrs_patients');
+    localStorage.removeItem('simrs_ar_overrides');
+    localStorage.removeItem('simrs_closings');
+    alert('✓ Data berhasil direset ke default.\nRefresh halaman untuk melihat perubahan.');
+    location.reload();
+  }
+}
+</script>
+</body>
+</html>

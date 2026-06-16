@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Data AR — SIMRS IHC</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"/>
+  <link rel="stylesheet" href="/assets/style.css"/>
+</head>
+<body>
+<div id="sidebar-root"></div>
+<div id="topbar-root"></div>
+<main class="main-content">
+
+  <div class="page-header anim-fade">
+    <div class="breadcrumb-custom"><a href="dashboard.html"><i class="bi bi-house"></i> Dashboard</a><i class="bi bi-chevron-right" style="font-size:10px;"></i><span>Data AR</span></div>
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+      <div><h1>Data Account Receivable (AR)</h1><p>Data tersinkron otomatis dari halaman Pasien</p></div>
+      <div style="background:var(--ihc-green-light);border:1px solid var(--ihc-green-soft);border-radius:9px;padding:7px 14px;font-size:12.5px;color:#2E7D32;font-weight:600;display:flex;align-items:center;gap:7px;">
+        <i class="bi bi-check-circle-fill"></i> Sinkronisasi Aktif
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary Cards -->
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin-bottom:20px;">
+    <div class="stat-card green anim-fade anim-delay-1" style="padding:14px 16px;">
+      <div class="stat-icon green" style="width:38px;height:38px;font-size:16px;"><i class="bi bi-check-circle-fill"></i></div>
+      <div><div class="stat-value" style="font-size:16px;" id="ar-lunas-val">—</div><div class="stat-label">Sudah Lunas</div></div>
+    </div>
+    <div class="stat-card red anim-fade anim-delay-2" style="padding:14px 16px;">
+      <div class="stat-icon red" style="width:38px;height:38px;font-size:16px;"><i class="bi bi-x-circle-fill"></i></div>
+      <div><div class="stat-value" style="font-size:16px;" id="ar-belum-val">—</div><div class="stat-label">Belum Lunas</div></div>
+    </div>
+    <div class="stat-card orange anim-fade anim-delay-3" style="padding:14px 16px;">
+      <div class="stat-icon orange" style="width:38px;height:38px;font-size:16px;"><i class="bi bi-hourglass-split"></i></div>
+      <div><div class="stat-value" style="font-size:16px;" id="ar-pending-val">—</div><div class="stat-label">Pending</div></div>
+    </div>
+    <div class="stat-card blue anim-fade anim-delay-4" style="padding:14px 16px;">
+      <div class="stat-icon blue" style="width:38px;height:38px;font-size:16px;"><i class="bi bi-receipt-cutoff"></i></div>
+      <div><div class="stat-value" style="font-size:16px;" id="ar-total-val">—</div><div class="stat-label">Total Tagihan</div></div>
+    </div>
+    <div class="stat-card teal anim-fade anim-delay-5" style="padding:14px 16px;">
+      <div class="stat-icon teal" style="width:38px;height:38px;font-size:16px;"><i class="bi bi-bar-chart-fill"></i></div>
+      <div><div class="stat-value" style="font-size:16px;" id="ar-rate-val">—</div><div class="stat-label">Collection Rate</div></div>
+    </div>
+  </div>
+
+  <div class="table-card anim-fade anim-delay-2">
+    <div class="table-card-header">
+      <div class="table-card-title"><i class="bi bi-receipt-cutoff" style="color:var(--ihc-blue);margin-right:7px;"></i>Daftar Transaksi AR <span id="ar-row-count" style="font-size:12px;font-weight:400;color:var(--text-muted);margin-left:6px;"></span></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <div class="search-wrap"><i class="bi bi-search"></i><input type="text" class="search-input" placeholder="Cari transaksi..." id="arSearch" oninput="filterAR()"/></div>
+        <select id="filterStatus" onchange="filterAR()" style="border:1.5px solid var(--border);border-radius:8px;padding:7px 11px;font-size:12.5px;color:var(--text-muted);background:var(--body-bg);outline:none;">
+          <option value="">Semua Status</option><option>Lunas</option><option>Belum Lunas</option><option>Pending</option>
+        </select>
+        <button class="btn-green-custom" onclick="exportData()" style="font-size:12.5px;padding:7px 14px;"><i class="bi bi-file-earmark-excel"></i> Ekspor</button>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="simrs-table">
+        <thead><tr><th>#</th><th>ID Transaksi</th><th>Nama Pasien</th><th>Poli</th><th>Tagihan</th><th>Terbayar</th><th>Sisa</th><th>Jatuh Tempo</th><th>Status</th><th>Aksi</th></tr></thead>
+        <tbody id="arBody"></tbody>
+      </table>
+    </div>
+    <div style="padding:12px 20px;border-top:1px solid var(--border);background:#FAFBFF;">
+      <div style="font-size:12.5px;color:var(--text-muted);">Menampilkan <strong id="arCount">0</strong> transaksi</div>
+    </div>
+  </div>
+</main>
+
+<!-- Modal Detail -->
+<div id="modalDetail" style="display:none;position:fixed;inset:0;background:rgba(10,42,110,0.52);z-index:2000;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:#fff;border-radius:16px;width:100%;max-width:500px;overflow:hidden;box-shadow:var(--shadow-lg);animation:fadeInUp .3s ease;">
+    <div class="modal-header-custom"><h5><i class="bi bi-receipt me-2"></i>Detail Transaksi AR</h5><button onclick="closeDetail()"><i class="bi bi-x-lg"></i></button></div>
+    <div style="padding:22px;" id="detailContent"></div>
+  </div>
+</div>
+
+<!-- Modal Update -->
+<div id="modalUpdate" style="display:none;position:fixed;inset:0;background:rgba(10,42,110,0.52);z-index:2000;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:#fff;border-radius:16px;width:100%;max-width:420px;overflow:hidden;box-shadow:var(--shadow-lg);animation:fadeInUp .3s ease;">
+    <div class="modal-header-custom"><h5><i class="bi bi-pencil-square me-2"></i>Update Pembayaran</h5><button onclick="closeUpdate()"><i class="bi bi-x-lg"></i></button></div>
+    <div style="padding:22px;">
+      <div style="margin-bottom:13px;"><label class="form-label-custom">ID Transaksi</label><input class="form-input-custom" id="uId" readonly style="background:#f0f5ff;"/></div>
+      <div style="margin-bottom:13px;"><label class="form-label-custom">Nama Pasien</label><input class="form-input-custom" id="uNama" readonly style="background:#f0f5ff;"/></div>
+      <div style="margin-bottom:13px;"><label class="form-label-custom">Total Tagihan</label><input class="form-input-custom" id="uTagihan" readonly style="background:#f0f5ff;color:var(--ihc-blue);font-weight:700;"/></div>
+      <div style="margin-bottom:13px;"><label class="form-label-custom">Jumlah Pembayaran (Rp)</label><input type="number" class="form-input-custom" id="uNominal" placeholder="Masukkan nominal"/></div>
+      <div style="margin-bottom:13px;"><label class="form-label-custom">Status Baru</label>
+        <select class="form-input-custom" id="uStatus"><option>Lunas</option><option>Belum Lunas</option><option>Pending</option></select>
+      </div>
+      <div style="margin-bottom:18px;"><label class="form-label-custom">Catatan</label><textarea class="form-input-custom" style="height:60px;resize:none;" id="uCatatan"></textarea></div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button onclick="closeUpdate()" style="padding:9px 22px;border-radius:9px;border:1.5px solid var(--border);background:var(--body-bg);font-size:13px;font-weight:600;cursor:pointer;color:var(--text-muted);">Batal</button>
+        <button onclick="doUpdate()" class="btn-primary-custom" style="padding:9px 22px;"><i class="bi bi-check-lg"></i> Simpan</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/assets/components.js"></script>
+<script src="/assets/data.js"></script>
+<script>
+document.getElementById('sidebar-root').innerHTML = renderSidebar('ar.html');
+document.getElementById('topbar-root').innerHTML  = renderTopbar('Data AR');
+
+function fmt(n){ return 'Rp '+n.toLocaleString('id-ID'); }
+
+const patients = loadPatients();
+let arData = loadAR(patients);
+
+function updateStats(){
+  const lunas  = arData.filter(a=>a.status==='Lunas').reduce((s,a)=>s+a.terbayar,0);
+  const belum  = arData.filter(a=>a.status==='Belum Lunas').reduce((s,a)=>s+a.sisa,0);
+  const pending= arData.filter(a=>a.status==='Pending').reduce((s,a)=>s+a.sisa,0);
+  const total  = arData.reduce((s,a)=>s+a.tagihan,0);
+  const terbayar=arData.reduce((s,a)=>s+a.terbayar,0);
+  document.getElementById('ar-lunas-val').textContent  = fmt(lunas);
+  document.getElementById('ar-belum-val').textContent  = fmt(belum);
+  document.getElementById('ar-pending-val').textContent= fmt(pending);
+  document.getElementById('ar-total-val').textContent  = fmt(total);
+  document.getElementById('ar-rate-val').textContent   = total?Math.round(terbayar/total*100)+'%':'—';
+}
+
+let updateIdx=null;
+
+function renderAR(data){
+  document.getElementById('arBody').innerHTML = data.map((a,i)=>`
+    <tr>
+      <td>${i+1}</td>
+      <td><code style="font-size:11px;background:#EEF4FF;padding:2px 7px;border-radius:5px;color:var(--ihc-blue);">${a.id}</code></td>
+      <td><strong>${a.nama}</strong></td>
+      <td><span style="font-size:11.5px;background:var(--ihc-blue-light);color:var(--ihc-blue);padding:2px 8px;border-radius:5px;font-weight:600;">${a.poli.replace('Poli ','')}</span></td>
+      <td><strong>${fmt(a.tagihan)}</strong></td>
+      <td style="color:#2E7D32;font-weight:600;">${fmt(a.terbayar)}</td>
+      <td style="color:${a.sisa>0?'#C62828':'#2E7D32'};font-weight:600;">${fmt(a.sisa)}</td>
+      <td style="font-size:12.5px;">${a.jatuh}</td>
+      <td><span class="badge-status ${a.status==='Lunas'?'badge-lunas':a.status==='Belum Lunas'?'badge-belum':'badge-pending'}">${a.status}</span></td>
+      <td style="white-space:nowrap;">
+        <button class="btn-icon btn-icon-view" onclick="openDetail(${arData.indexOf(a)})" title="Detail"><i class="bi bi-eye-fill"></i></button>
+        <button class="btn-icon btn-icon-pay" onclick="openUpdate(${arData.indexOf(a)})" title="Update Bayar" style="margin-left:4px;"><i class="bi bi-pencil-fill"></i></button>
+      </td>
+    </tr>`).join('');
+  document.getElementById('arCount').textContent = data.length;
+  document.getElementById('ar-row-count').textContent = `(${data.length} data)`;
+}
+
+function filterAR(){
+  const q=document.getElementById('arSearch').value.toLowerCase();
+  const fs=document.getElementById('filterStatus').value;
+  renderAR(arData.filter(a=>(a.nama.toLowerCase().includes(q)||a.id.toLowerCase().includes(q))&&(fs===''||a.status===fs)));
+}
+
+function openDetail(i){
+  const a=arData[i];
+  document.getElementById('detailContent').innerHTML=`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:11px;">
+      ${[['ID Transaksi',a.id],['Nama Pasien',a.nama],['Poli',a.poli],['Tgl Berobat',a.tanggal||'—'],
+         ['Total Tagihan',fmt(a.tagihan)],['Terbayar',fmt(a.terbayar)],['Sisa',fmt(a.sisa)],['Jatuh Tempo',a.jatuh]
+        ].map(([l,v])=>`
+      <div style="background:#F5F8FF;border-radius:9px;padding:11px;border:1px solid var(--border);">
+        <div style="font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin-bottom:3px;">${l}</div>
+        <div style="font-size:13px;font-weight:700;color:var(--text-main);">${v}</div>
+      </div>`).join('')}
+    </div>
+    <div style="margin-top:14px;text-align:center;">
+      <span class="badge-status ${a.status==='Lunas'?'badge-lunas':a.status==='Belum Lunas'?'badge-belum':'badge-pending'}" style="font-size:13px;padding:6px 24px;">${a.status}</span>
+    </div>`;
+  document.getElementById('modalDetail').style.display='flex';
+}
+function closeDetail(){ document.getElementById('modalDetail').style.display='none'; }
+
+function openUpdate(i){
+  updateIdx=i; const a=arData[i];
+  document.getElementById('uId').value=a.id;
+  document.getElementById('uNama').value=a.nama;
+  document.getElementById('uTagihan').value=fmt(a.tagihan);
+  document.getElementById('uNominal').value='';
+  document.getElementById('uStatus').value=a.status;
+  document.getElementById('uCatatan').value='';
+  document.getElementById('modalUpdate').style.display='flex';
+}
+function closeUpdate(){ document.getElementById('modalUpdate').style.display='none'; }
+function doUpdate(){
+  const a=arData[updateIdx];
+  const nom=parseInt(document.getElementById('uNominal').value)||0;
+  const newStatus=document.getElementById('uStatus').value;
+  a.terbayar=Math.min(a.tagihan,a.terbayar+nom);
+  a.sisa=a.tagihan-a.terbayar;
+  a.status=newStatus;
+  // Sync status back to patient record
+  const patients=loadPatients();
+  const pi=patients.findIndex(p=>p.nama===a.nama&&p.poli===a.poli);
+  if(pi>=0){ patients[pi].status=newStatus; savePatients(patients); }
+  saveAROverride(a.id,{terbayar:a.terbayar,sisa:a.sisa,status:a.status});
+  closeUpdate(); updateStats(); filterAR();
+  alert('Pembayaran berhasil diperbarui dan tersinkron ke data pasien.');
+}
+function exportData(){ alert('Fitur ekspor Excel akan tersedia dalam versi berikutnya.'); }
+
+updateStats();
+renderAR(arData);
+</script>
+</body>
+</html>

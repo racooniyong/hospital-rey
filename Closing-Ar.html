@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Closing AR — SIMRS IHC</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"/>
+  <link rel="stylesheet" href="/assets/style.css"/>
+</head>
+<body>
+<div id="sidebar-root"></div>
+<div id="topbar-root"></div>
+<main class="main-content">
+
+  <div class="page-header anim-fade">
+    <div class="breadcrumb-custom"><a href="dashboard.html"><i class="bi bi-house"></i> Dashboard</a><i class="bi bi-chevron-right" style="font-size:10px;"></i><span>Closing AR</span></div>
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+      <div><h1>Proses Closing AR</h1><p>Data rekap bersumber dari transaksi AR yang tersinkron dengan data pasien</p></div>
+      <div style="background:var(--ihc-blue-light);border:1px solid var(--ihc-blue-soft);border-radius:9px;padding:7px 14px;font-size:12.5px;color:var(--ihc-blue);font-weight:600;display:flex;align-items:center;gap:7px;">
+        <i class="bi bi-link-45deg"></i> Data Tersinkron
+      </div>
+    </div>
+  </div>
+
+  <!-- Periode Selector -->
+  <div class="chart-card anim-fade anim-delay-1" style="margin-bottom:18px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;">
+      <div>
+        <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;font-weight:700;color:var(--text-main);">Pilih Periode Closing</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Data summary di bawah akan di-generate dari transaksi AR aktif pada periode tersebut.</div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;">
+        <div><label class="form-label-custom">Dari Tanggal</label><input type="date" class="form-input-custom" style="padding:8px 12px;" id="tglDari" value="2025-06-01"/></div>
+        <div><label class="form-label-custom">Sampai Tanggal</label><input type="date" class="form-input-custom" style="padding:8px 12px;" id="tglSampai" value="2025-06-30"/></div>
+        <button class="btn-primary-custom" onclick="loadPeriode()" style="height:38px;"><i class="bi bi-search"></i> Muat Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary Cards -->
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:14px;margin-bottom:18px;" id="summaryGrid"></div>
+
+  <!-- Process Button -->
+  <div class="chart-card anim-fade anim-delay-3" style="margin-bottom:20px;border-left:4px solid var(--ihc-green);">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <div style="width:48px;height:48px;background:var(--ihc-green-light);border-radius:12px;display:grid;place-items:center;font-size:22px;color:var(--ihc-green-dark);">
+          <i class="bi bi-shield-check"></i>
+        </div>
+        <div>
+          <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:15px;color:var(--text-main);">Siap Melakukan Closing?</div>
+          <div style="font-size:12.5px;color:var(--text-muted);">Proses ini mengunci data AR untuk periode dipilih. <strong style="color:#C62828;">Tidak dapat dibatalkan.</strong></div>
+        </div>
+      </div>
+      <button class="btn-green-custom" style="padding:12px 28px;font-size:14px;" onclick="prosesClosing()">
+        <i class="bi bi-lock-fill"></i> Proses Closing Sekarang
+      </button>
+    </div>
+  </div>
+
+  <!-- Closing History -->
+  <div class="table-card anim-fade anim-delay-4">
+    <div class="table-card-header">
+      <div class="table-card-title"><i class="bi bi-journal-check" style="color:var(--ihc-blue);margin-right:7px;"></i>Riwayat Closing AR <span id="cl-count" style="font-size:12px;font-weight:400;color:var(--text-muted);margin-left:5px;"></span></div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <div class="search-wrap"><i class="bi bi-search"></i><input type="text" class="search-input" placeholder="Cari no. closing..." oninput="filterClosing(this.value)"/></div>
+        <button class="btn-green-custom" style="font-size:12.5px;padding:7px 14px;" onclick="exportClosing()"><i class="bi bi-file-earmark-excel"></i> Ekspor</button>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="simrs-table">
+        <thead>
+          <tr><th>#</th><th>No. Closing</th><th>Periode</th><th>Tgl Closing</th><th>Oleh</th><th>Jml Transaksi</th><th>Total Nominal</th><th>Total Lunas</th><th>Selisih</th><th>Status</th><th>Aksi</th></tr>
+        </thead>
+        <tbody id="closingBody"></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<!-- Confirm Modal -->
+<div id="modalConfirm" style="display:none;position:fixed;inset:0;background:rgba(10,42,110,0.55);z-index:2000;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:#fff;border-radius:16px;width:100%;max-width:440px;overflow:hidden;box-shadow:var(--shadow-lg);animation:fadeInUp .3s ease;">
+    <div style="padding:30px;text-align:center;">
+      <div style="width:64px;height:64px;background:var(--ihc-green-light);border-radius:50%;display:grid;place-items:center;margin:0 auto 16px;font-size:28px;color:var(--ihc-green-dark);border:2px solid var(--ihc-green-soft);">
+        <i class="bi bi-shield-check-fill"></i>
+      </div>
+      <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:18px;font-weight:800;color:var(--text-main);margin-bottom:8px;">Konfirmasi Closing AR</div>
+      <div style="font-size:13.5px;color:var(--text-muted);line-height:1.7;margin-bottom:20px;" id="confirmMsg"></div>
+      <div style="display:flex;gap:10px;justify-content:center;">
+        <button onclick="closeConfirm()" style="padding:10px 26px;border-radius:9px;border:1.5px solid var(--border);background:var(--body-bg);font-size:13px;font-weight:600;cursor:pointer;color:var(--text-muted);">Batal</button>
+        <button onclick="doClosing()" class="btn-green-custom" style="padding:10px 26px;"><i class="bi bi-lock-fill"></i> Ya, Closing!</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/assets/components.js"></script>
+<script src="/assets/data.js"></script>
+<script>
+document.getElementById('sidebar-root').innerHTML = renderSidebar('closing-ar.html');
+document.getElementById('topbar-root').innerHTML  = renderTopbar('Closing AR');
+
+function fmt(n){ return 'Rp '+n.toLocaleString('id-ID'); }
+
+/* Load live data */
+const patients = loadPatients();
+const arData   = loadAR(patients);
+let closings   = loadClosings();
+
+/* Compute live AR summary */
+const totalNominal  = arData.reduce((s,a)=>s+a.tagihan,0);
+const totalLunas    = arData.reduce((s,a)=>s+a.terbayar,0);
+const totalPiutang  = arData.reduce((s,a)=>s+a.sisa,0);
+const jumlahTrx     = arData.length;
+
+const summaryItems = [
+  {label:'Total Pendapatan',  value: fmt(totalNominal),  icon:'bi-graph-up-arrow',   color:'var(--ihc-blue)',        bg:'var(--ihc-blue-light)'},
+  {label:'Total Piutang',     value: fmt(totalPiutang),  icon:'bi-credit-card',       color:'#C62828',               bg:'#FFEBEE'},
+  {label:'Pembayaran Masuk',  value: fmt(totalLunas),    icon:'bi-cash-coin',         color:'#2E7D32',               bg:'#E8F5E9'},
+  {label:'Selisih Closing',   value: fmt(totalPiutang),  icon:'bi-bar-chart-line',    color:'#E65100',               bg:'#FFF3E0'},
+  {label:'Jumlah Transaksi',  value: jumlahTrx+' trx',   icon:'bi-receipt-cutoff',    color:'var(--ihc-green-dark)','bg':'var(--ihc-green-light)'},
+];
+
+function loadSummary(){
+  document.getElementById('summaryGrid').innerHTML = summaryItems.map((s,i)=>`
+    <div class="stat-card anim-fade anim-delay-${i+1}" style="padding:15px 16px;">
+      <div style="width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-size:18px;color:${s.color};background:${s.bg};flex-shrink:0;">
+        <i class="bi ${s.icon}"></i>
+      </div>
+      <div><div class="stat-value" style="font-size:15px;">${s.value}</div><div class="stat-label">${s.label}</div></div>
+    </div>`).join('');
+}
+
+function renderClosing(data){
+  document.getElementById('closingBody').innerHTML = data.map((c,i)=>{
+    const selisih=c.nominal-c.lunas;
+    return `<tr>
+      <td>${i+1}</td>
+      <td><code style="font-size:11px;background:#EEF4FF;padding:2px 7px;border-radius:5px;color:var(--ihc-blue);">${c.no}</code></td>
+      <td style="font-size:12.5px;">${c.periode}</td>
+      <td style="font-size:12.5px;">${c.tgl}</td>
+      <td><span style="font-size:11.5px;background:var(--ihc-blue-light);color:var(--ihc-blue);padding:2px 8px;border-radius:5px;font-weight:600;">${c.officer}</span></td>
+      <td><strong>${c.trx.toLocaleString()}</strong></td>
+      <td>${fmt(c.nominal)}</td>
+      <td style="color:#2E7D32;font-weight:700;">${fmt(c.lunas)}</td>
+      <td style="color:${selisih>0?'#C62828':'#2E7D32'};font-weight:700;">${fmt(selisih)}</td>
+      <td><span class="badge-status badge-lunas">${c.status}</span></td>
+      <td>
+        <button class="btn-icon btn-icon-view" title="Cetak Laporan" onclick="alert('Mencetak laporan ${c.no}...')"><i class="bi bi-printer-fill"></i></button>
+      </td>
+    </tr>`;
+  }).join('');
+  document.getElementById('cl-count').textContent=`(${data.length} periode)`;
+}
+
+function filterClosing(q){ renderClosing(closings.filter(c=>c.no.toLowerCase().includes(q.toLowerCase())||c.periode.toLowerCase().includes(q.toLowerCase()))); }
+
+function loadPeriode(){
+  const dari=document.getElementById('tglDari').value;
+  const sampai=document.getElementById('tglSampai').value;
+  if(!dari||!sampai){alert('Pilih rentang tanggal terlebih dahulu.');return;}
+  loadSummary();
+  alert(`✓ Data periode ${dari} s/d ${sampai} berhasil dimuat.\nTotal Transaksi: ${jumlahTrx}\nTotal Nominal: ${fmt(totalNominal)}`);
+}
+
+function prosesClosing(){
+  const dari=document.getElementById('tglDari').value;
+  const sampai=document.getElementById('tglSampai').value;
+  if(!dari||!sampai){alert('Pilih periode terlebih dahulu.');return;}
+  document.getElementById('confirmMsg').innerHTML=
+    `Periode: <strong>${dari} s/d ${sampai}</strong><br>` +
+    `Jumlah Transaksi: <strong>${jumlahTrx}</strong><br>` +
+    `Total Nominal: <strong>${fmt(totalNominal)}</strong><br>` +
+    `Total Lunas: <strong>${fmt(totalLunas)}</strong><br><br>` +
+    `<span style="color:#C62828;font-size:12px;"><i class="bi bi-exclamation-triangle"></i> Data yang sudah di-closing tidak dapat diubah!</span>`;
+  document.getElementById('modalConfirm').style.display='flex';
+}
+function closeConfirm(){ document.getElementById('modalConfirm').style.display='none'; }
+
+let clCounter = 25;
+function doClosing(){
+  const dari=document.getElementById('tglDari').value;
+  const sampai=document.getElementById('tglSampai').value;
+  const d=new Date();
+  closings.unshift({
+    no:`CLO-2025-${String(clCounter++).padStart(3,'0')}`,
+    periode:`${dari} s/d ${sampai}`,
+    tgl: d.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}),
+    officer:'Admin IHC', trx:jumlahTrx, nominal:totalNominal, lunas:totalLunas, status:'Selesai'
+  });
+  saveClosings(closings);
+  renderClosing(closings);
+  closeConfirm();
+  alert('✓ Closing AR berhasil diproses dan tersimpan!');
+}
+function exportClosing(){ alert('Fitur ekspor Excel akan tersedia dalam versi berikutnya.'); }
+
+loadSummary();
+renderClosing(closings);
+</script>
+</body>
+</html>
